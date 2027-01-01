@@ -533,3 +533,61 @@ body:has(dialog[open]) { overflow: hidden; }
   .bar-nav { flex-basis: 100%; margin: 0; }
   .lang { margin-inline: auto 0; }
 }
+/* Маленькое фото блюда в корзине */
+.cart-line:has(.cart-thumb) { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.cart-thumb { width: 64px; height: 64px; object-fit: contain; padding: 4px; border-radius: 14px; background: var(--wine-dark); }
+.cart-line:has(.cart-thumb) .cart-controls { grid-column: 1 / -1; }
+/* «Удалить» в корзине без подчёркивания */
+.cart-controls .link-button { text-decoration: none; }
+/* Кнопка «Удалить»: красный фон, белая надпись */
+.cart-controls .link-button { min-height: 44px; padding: 0 14px; border-radius: 14px; background: #d62828; color: #fff; font-weight: 700; cursor: pointer; }
+.cart-controls .link-button:hover { background: #b51d1d; }
+
+/* ---------- Новый вид корзины ---------- */
+#cart-dialog { border: 2px solid rgb(255 184 31 / .35); border-radius: 28px; background: radial-gradient(120% 45% at 50% 0, rgb(217 90 8 / .35), transparent 70%), var(--wine); box-shadow: 0 24px 70px rgb(0 0 0 / .6); }
+#cart-dialog .sheet-head { position: sticky; top: -16px; z-index: 2; margin: -16px -16px 12px; padding: 16px; background: linear-gradient(135deg, var(--red), #a83a00); }
+#cart-dialog .sheet-head h3 { color: #fff; }
+#cart-dialog .close { border-radius: 50%; transition: rotate .25s ease; }
+#cart-dialog .close:hover { rotate: 90deg; }
+#cart-lines { display: grid; gap: 10px; }
+#cart-lines .cart-line { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 14px; align-items: center; padding: 12px; border: 1px solid rgb(255 255 255 / .08); border-radius: 20px; background: linear-gradient(145deg, #430f1e, var(--wine-dark)); box-shadow: 0 8px 18px rgb(0 0 0 / .3); transition: border-color .2s ease, translate .2s ease; }
+#cart-lines .cart-thumb { width: 84px; height: 84px; border-radius: 16px; background: radial-gradient(circle at 50% 70%, rgb(255 130 10 / .45), transparent 70%), var(--wine-dark); transition: scale .25s ease; }
+#cart-lines .cart-info .cart-sum { display: block; width: max-content; margin: 6px 0 0; font-size: 28px; }
+#cart-lines .line-options { margin-top: 8px; border-width: 1px; border-style: dashed; color: var(--gold); }
+#cart-lines .cart-controls { grid-column: 1 / -1; justify-content: space-between; margin: 0; }
+.cart-count { display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid var(--gold); border-radius: 999px; }
+.cart-count .small-button { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--wine-dark); transition: scale .15s ease; }
+.cart-count .small-button:disabled { background: rgb(255 255 255 / .12); color: var(--cream); }
+.cart-count .small-button:not(:disabled):active { scale: .85; }
+#cart-lines .link-button { border-radius: 999px; padding: 0 20px; transition: scale .15s ease, background .2s ease; }
+#cart-lines .link-button:active { scale: .92; }
+@media (hover: hover) {
+  #cart-lines .cart-line:hover { border-color: rgb(255 184 31 / .55); translate: 0 -2px; }
+  #cart-lines .cart-line:hover .cart-thumb { scale: 1.08; }
+}
+#cart-dialog .cart-total { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding: 16px 20px; border-radius: 18px; background: var(--wine-dark); border: 2px dashed rgb(255 184 31 / .5); }
+#cart-dialog .cart-total strong { font-size: 40px; }
+#cart-clear { display: block; margin-inline: auto; text-decoration: none; opacity: .8; }
+#cart-dialog .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#cart-dialog .ways .option { justify-content: center; border: 2px solid rgb(255 255 255 / .15); border-radius: 14px; transition: background .2s ease, border-color .2s ease; }
+#cart-dialog .ways .option:has(:checked) { border-color: var(--gold); background: rgb(255 184 31 / .16); }
+#cart-dialog .field input:focus, #cart-dialog .field textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 4px rgb(217 90 8 / .35); }
+#cart-dialog button[type="submit"] { background: linear-gradient(110deg, #d95a08 35%, #ff8a1f 50%, #d95a08 65%) 0 0 / 250% 100%; box-shadow: 0 8px 22px rgb(217 90 8 / .45); animation: shine 3s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@keyframes cart-in { from { opacity: 0; translate: 0 40px; scale: .96; } }
+@keyframes line-in { from { opacity: 0; translate: 40px 0; } }
+#cart-dialog[open] { animation: cart-in .35s ease-out; }
+#cart-dialog.intro .cart-line { animation: line-in .4s ease-out backwards; }
+#cart-dialog.intro .cart-line:nth-child(2) { animation-delay: .08s; }
+#cart-dialog.intro .cart-line:nth-child(3) { animation-delay: .16s; }
+#cart-dialog.intro .cart-line:nth-child(n+4) { animation-delay: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  #cart-dialog, #cart-dialog * { animation: none !important; transition: none !important; }
+}
+/* Блюда яркие и светятся всегда, а при наведении только выезжают вперёд */
+.dish-picture .dish-photo, .dish:hover .dish-photo { filter: saturate(1.4) contrast(1.12) sepia(.12) drop-shadow(0 4px 9px rgb(255 120 0 / .6)) drop-shadow(0 14px 10px rgb(0 0 0 / .65)); }
+.dish-picture:has(.dish-photo)::after, .dish:hover .dish-picture::after { opacity: 1; }
+/* Свечение только по центру за блюдом: по краям фото ничего не горит */
+.dish-picture .dish-photo, .dish:hover .dish-photo { filter: saturate(1.4) contrast(1.12) sepia(.12) drop-shadow(0 14px 10px rgb(0 0 0 / .65)); }
+.dish-picture:has(.dish-photo)::after { inset: 0; background: radial-gradient(circle at 50% 50%, rgb(255 125 10 / .6), rgb(220 55 0 / .28) 35%, transparent 62%); }
+.tile img { filter: saturate(1.3) contrast(1.1) sepia(.12) brightness(.97) drop-shadow(0 0 14px rgb(255 110 0 / .45)) drop-shadow(0 18px 16px rgb(0 0 0 / .6)); }

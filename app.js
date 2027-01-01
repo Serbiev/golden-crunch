@@ -255,8 +255,11 @@ function createCartLine(line, index) {
     changed();
     byId("cart-close").focus();
   });
-  controls.append(minus, createElement("span", "cart-qty", String(line.qty)), plus, remove,
-    createElement("strong", "cart-sum", formatPrice(linePrice(line))));
+  const count = createElement("div", "cart-count");
+  count.append(minus, createElement("span", "cart-qty", String(line.qty)), plus);
+  controls.append(count, remove);
+  // Цена строки стоит под названием, чтобы не переносилась на узком экране
+  info.append(createElement("strong", "cart-sum", formatPrice(linePrice(line))));
 
   const item = ITEMS.get(line.id);
   if (item.extras || item.choices) {
@@ -267,8 +270,26 @@ function createCartLine(line, index) {
     info.append(more);
   }
 
+  const photo = ITEMS.get(line.id).photo;
+  if (photo) {
+    // Маленькое фото рядом с названием, чтобы было видно, что заказано
+    const thumb = createElement("img", "cart-thumb");
+    thumb.src = photo;
+    thumb.alt = "";
+    row.append(thumb);
+  }
   row.append(info, controls);
   return row;
+}
+
+// Строки выезжают по очереди только при открытии, а не после каждого нажатия.
+let introTimer = 0;
+function openCart() {
+  const dialog = byId("cart-dialog");
+  dialog.classList.add("intro");
+  dialog.showModal();
+  clearTimeout(introTimer);
+  introTimer = setTimeout(() => dialog.classList.remove("intro"), 900);
 }
 
 function renderCart() {
@@ -276,7 +297,12 @@ function renderCart() {
   byId("cart-lines").replaceChildren(...cart.map(createCartLine));
   byId("cart-empty").hidden = !empty;
   byId("cart-clear").hidden = empty;
-  byId("cart-total").textContent = formatPrice(total());
+  const sum = byId("cart-total");
+  if (sum.textContent && sum.textContent !== formatPrice(total())) {
+    // Сумма «подпрыгивает», когда меняется
+    sum.animate([{ scale: 1.25 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
+  }
+  sum.textContent = formatPrice(total());
   byId("head-count").textContent = String(count());
   byId("mobile-summary").textContent = `${t("Позиций")}: ${count()} · ${formatPrice(total())}`;
   byId("mobile-bar").hidden = empty;
@@ -452,7 +478,7 @@ form.addEventListener("input", () => {
 /* ---------- Кнопки корзины ---------- */
 
 for (const button of document.querySelectorAll(".open-cart")) {
-  button.addEventListener("click", () => byId("cart-dialog").showModal());
+  button.addEventListener("click", () => openCart());
 }
 byId("cart-close").addEventListener("click", () => byId("cart-dialog").close());
 byId("cart-clear").addEventListener("click", () => {
@@ -464,7 +490,7 @@ for (const button of document.querySelectorAll(".repeat")) {
   button.addEventListener("click", () => {
     cart = lastOrder.map((line) => ({ ...line, extras: [...line.extras] }));
     changed();
-    if (!byId("cart-dialog").open) byId("cart-dialog").showModal();
+    if (!byId("cart-dialog").open) openCart();
   });
 }
 // Корзину могли изменить в соседней вкладке.
